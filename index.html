@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+		/>
+		<title>Be My Valentine? 💕</title>
+		<style>
+			* {
+				margin: 0;
+				padding: 0;
+				box-sizing: border-box;
+			}
+
+			body {
+				font-family: "Arial", sans-serif;
+				background: linear-gradient(135deg, #ffc0cb 0%, #ffb6c1 100%);
+				min-height: 100vh;
+				/* Prevent scrolling on mobile to keep the "game" contained */
+				overflow: hidden;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+			}
+
+			.card {
+				background: white;
+				border-radius: 30px;
+				padding: 60px 80px;
+				box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+				text-align: center;
+				max-width: 600px;
+				width: 90%; /* Responsive width */
+				position: relative;
+				transition: padding 0.3s ease;
+			}
+
+			.cat {
+				width: 200px;
+				height: 200px;
+				margin: 0 auto 30px;
+				position: relative;
+				transition:
+					width 0.3s ease,
+					height 0.3s ease;
+			}
+
+			.cat svg {
+				width: 100%;
+				height: 100%;
+			}
+
+			h1 {
+				font-size: 2.5em;
+				color: #333;
+				margin-bottom: 50px;
+				font-weight: bold;
+				line-height: 1.2;
+				transition: font-size 0.3s ease;
+			}
+
+			.buttons {
+				display: flex;
+				gap: 30px;
+				justify-content: center;
+				align-items: center;
+				margin-top: 20px;
+				min-height: 80px;
+				position: relative;
+			}
+
+			button {
+				padding: 20px 50px;
+				font-size: 1.3em;
+				font-weight: bold;
+				border: none;
+				border-radius: 50px;
+				cursor: pointer;
+				transition: all 0.3s ease;
+				box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+				white-space: nowrap; /* Prevent text wrapping */
+			}
+
+			#yesBtn {
+				background: #ff4081;
+				color: white;
+				transform-origin: center;
+				/* No layout transitions to avoid conflict with JS */
+				transition:
+					transform 0.5s ease-out,
+					background-color 0.3s ease,
+					box-shadow 0.3s ease;
+				z-index: 5;
+				position: relative;
+			}
+
+			#yesBtn:hover {
+				background: #ff1744;
+				box-shadow: 0 8px 20px rgba(255, 64, 129, 0.4);
+			}
+
+			#noBtn {
+				background: #e0e0e0;
+				color: #666;
+				transition: none;
+				z-index: 10;
+			}
+
+			#noBtn.floating {
+				position: fixed;
+				pointer-events: none;
+				cursor: default;
+			}
+
+			.note {
+				margin-top: 50px;
+				color: #999;
+				font-size: 0.9em;
+				font-style: italic;
+				opacity: 0;
+				transition: opacity 0.3s ease;
+				min-height: 20px;
+			}
+
+			.note.visible {
+				opacity: 1;
+			}
+
+			/* --- MOBILE RESPONSIVENESS --- */
+			@media (max-width: 600px) {
+				.card {
+					padding: 40px 20px;
+					width: 95%;
+				}
+
+				.cat {
+					width: 140px;
+					height: 140px;
+					margin-bottom: 20px;
+				}
+
+				h1 {
+					font-size: 1.5em;
+					margin-bottom: 30px;
+				}
+
+				.buttons {
+					gap: 15px;
+					min-height: 60px;
+				}
+
+				button {
+					padding: 12px 30px;
+					font-size: 1.1em;
+				}
+
+				.note {
+					margin-top: 30px;
+				}
+			}
+
+			/* For very small screens (iPhone SE, etc) */
+			@media (max-width: 350px) {
+				.cat {
+					width: 120px;
+					height: 120px;
+				}
+
+				h1 {
+					font-size: 1.3em;
+				}
+
+				button {
+					padding: 10px 20px;
+					font-size: 1em;
+				}
+			}
+
+			.celebration {
+				display: none;
+				position: fixed;
+				top: 0;
+				left: 0;
+				width: 100%;
+				height: 100%;
+				background: rgba(255, 255, 255, 0.95);
+				justify-content: center;
+				align-items: center;
+				z-index: 1000;
+				animation: fadeIn 0.5s ease;
+				padding: 20px;
+			}
+
+			@keyframes fadeIn {
+				from {
+					opacity: 0;
+				}
+				to {
+					opacity: 1;
+				}
+			}
+
+			.celebration-content {
+				text-align: center;
+			}
+
+			.celebration-content h2 {
+				font-size: 3em; /* Responsive font size below */
+				color: #ff4081;
+				margin-bottom: 20px;
+				animation: bounce 0.6s ease;
+			}
+
+			.celebration-content p {
+				font-size: 1.5em;
+				color: #666;
+			}
+
+			@media (max-width: 600px) {
+				.celebration-content h2 {
+					font-size: 2.5em;
+				}
+				.celebration-content p {
+					font-size: 1.2em;
+				}
+			}
+
+			@keyframes bounce {
+				0%,
+				100% {
+					transform: translateY(0);
+				}
+				50% {
+					transform: translateY(-20px);
+				}
+			}
+
+			.hearts-container {
+				position: fixed;
+				top: 0;
+				left: 0;
+				width: 100%;
+				height: 100%;
+				pointer-events: none;
+				z-index: 2000; /* UPDATED: Changed from 999 to 2000 to appear IN FRONT of celebration (1000) */
+			}
+
+			.floating-heart {
+				position: absolute;
+				font-size: 30px;
+				animation: float 3s ease-in-out;
+				opacity: 0;
+			}
+
+			@keyframes float {
+				0% {
+					transform: translateY(100vh) rotate(0deg);
+					opacity: 1;
+				}
+				100% {
+					transform: translateY(-100px) rotate(360deg);
+					opacity: 0;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div class="card">
+			<div class="cat">
+				<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+					<rect width="400" height="400" fill="transparent" />
+
+					<circle cx="200" cy="220" r="110" fill="#FFCC99" />
+
+					<path d="M 130 150 L 110 100 L 160 130 Z" fill="#FFCC99" />
+					<path d="M 130 150 L 120 110 L 150 135 Z" fill="#FFB380" />
+
+					<path d="M 270 150 L 290 100 L 240 130 Z" fill="#FFCC99" />
+					<path d="M 270 150 L 280 110 L 250 135 Z" fill="#FFB380" />
+
+					<ellipse
+						cx="150"
+						cy="240"
+						rx="25"
+						ry="20"
+						fill="#FFB3BA"
+						opacity="0.4"
+					/>
+					<ellipse
+						cx="250"
+						cy="240"
+						rx="25"
+						ry="20"
+						fill="#FFB3BA"
+						opacity="0.4"
+					/>
+
+					<ellipse cx="175" cy="210" rx="8" ry="12" fill="#3D3D3D" />
+					<ellipse cx="225" cy="210" rx="8" ry="12" fill="#3D3D3D" />
+
+					<ellipse cx="177" cy="207" rx="3" ry="4" fill="#FFFFFF" />
+					<ellipse cx="227" cy="207" rx="3" ry="4" fill="#FFFFFF" />
+
+					<path d="M 200 230 L 195 238 L 205 238 Z" fill="#FF9BAA" />
+
+					<path
+						d="M 200 238 Q 190 245 185 242"
+						stroke="#3D3D3D"
+						stroke-width="2"
+						fill="none"
+						stroke-linecap="round"
+					/>
+					<path
+						d="M 200 238 Q 210 245 215 242"
+						stroke="#3D3D3D"
+						stroke-width="2"
+						fill="none"
+						stroke-linecap="round"
+					/>
+
+					<line
+						x1="130"
+						y1="225"
+						x2="90"
+						y2="220"
+						stroke="#3D3D3D"
+						stroke-width="1.5"
+						opacity="0.3"
+						stroke-linecap="round"
+					/>
+					<line
+						x1="130"
+						y1="235"
+						x2="90"
+						y2="240"
+						stroke="#3D3D3D"
+						stroke-width="1.5"
+						opacity="0.3"
+						stroke-linecap="round"
+					/>
+					<line
+						x1="270"
+						y1="225"
+						x2="310"
+						y2="220"
+						stroke="#3D3D3D"
+						stroke-width="1.5"
+						opacity="0.3"
+						stroke-linecap="round"
+					/>
+					<line
+						x1="270"
+						y1="235"
+						x2="310"
+						y2="240"
+						stroke="#3D3D3D"
+						stroke-width="1.5"
+						opacity="0.3"
+						stroke-linecap="round"
+					/>
+
+					<g transform="translate(200, 260)">
+						<path
+							d="M 0,-35 C -12,-50 -35,-50 -35,-30 C -35,-15 -20,0 0,25 C 20,0 35,-15 35,-30 C 35,-50 12,-50 0,-35 Z"
+							fill="#000000"
+							opacity="0.08"
+							transform="translate(2, 4)"
+						/>
+						<path
+							d="M 0,-35 C -12,-50 -35,-50 -35,-30 C -35,-15 -20,0 0,25 C 20,0 35,-15 35,-30 C 35,-50 12,-50 0,-35 Z"
+							fill="#FF6B9D"
+						/>
+						<ellipse
+							cx="-8"
+							cy="-25"
+							rx="12"
+							ry="10"
+							fill="#FFFFFF"
+							opacity="0.35"
+						/>
+					</g>
+
+					<g opacity="0.9">
+						<ellipse cx="165" cy="270" rx="18" ry="22" fill="#FFCC99" />
+						<ellipse
+							cx="160"
+							cy="265"
+							rx="5"
+							ry="6"
+							fill="#FFB380"
+							opacity="0.5"
+						/>
+						<ellipse
+							cx="170"
+							cy="265"
+							rx="5"
+							ry="6"
+							fill="#FFB380"
+							opacity="0.5"
+						/>
+						<ellipse cx="235" cy="270" rx="18" ry="22" fill="#FFCC99" />
+						<ellipse
+							cx="230"
+							cy="265"
+							rx="5"
+							ry="6"
+							fill="#FFB380"
+							opacity="0.5"
+						/>
+						<ellipse
+							cx="240"
+							cy="265"
+							rx="5"
+							ry="6"
+							fill="#FFB380"
+							opacity="0.5"
+						/>
+					</g>
+				</svg>
+			</div>
+
+			<h1>Nendu will you be my valentine?</h1>
+
+			<div class="buttons">
+				<button id="yesBtn">Yes</button>
+				<button id="noBtn">No</button>
+			</div>
+
+			<div class="note">"No" seems a bit shy 😈</div>
+		</div>
+
+		<div class="celebration" id="celebration">
+			<div class="celebration-content">
+				<h2>Yay! 🎉 💕</h2>
+				<p>I knew you'd say yes! 💖</p>
+			</div>
+		</div>
+
+		<div class="hearts-container" id="heartsContainer"></div>
+
+		<script>
+			const yesBtn = document.getElementById("yesBtn");
+			const noBtn = document.getElementById("noBtn");
+			const celebration = document.getElementById("celebration");
+			const heartsContainer = document.getElementById("heartsContainer");
+			const card = document.querySelector(".card");
+			const note = document.querySelector(".note");
+
+			let yesScale = 1;
+			const maxScale = 2;
+			let noMoveCount = 0;
+			let isFloating = false;
+			let noteShown = false;
+			let interactionBlocked = false;
+
+			let initialYesPosition = null;
+			let targetCenterPosition = null;
+
+			function calculatePositions() {
+				const yesBtnRect = yesBtn.getBoundingClientRect();
+				const buttonsContainer = document.querySelector(".buttons");
+				const containerRect = buttonsContainer.getBoundingClientRect();
+
+				initialYesPosition = {
+					x: yesBtnRect.left + yesBtnRect.width / 2,
+					y: yesBtnRect.top + yesBtnRect.height / 2,
+				};
+
+				targetCenterPosition = {
+					x: containerRect.left + containerRect.width / 2,
+					y: containerRect.top + containerRect.height / 2,
+				};
+			}
+
+			// Initialize positions - wait slightly longer for mobile styles to settle
+			setTimeout(calculatePositions, 200);
+
+			const isTouchDevice =
+				"ontouchstart" in window || navigator.maxTouchPoints > 0;
+			const detectionDistance = isTouchDevice ? 150 : 180; // Slightly smaller detection on mobile
+
+			function updateYesButtonPosition() {
+				if (!initialYesPosition || !targetCenterPosition) return;
+				const movementStartScale = 1.05;
+
+				if (yesScale < movementStartScale) {
+					yesBtn.style.left = "0px";
+					yesBtn.style.top = "0px";
+					return;
+				}
+
+				const effectiveProgress =
+					(yesScale - movementStartScale) / (maxScale - movementStartScale);
+				const easedProgress = effectiveProgress * effectiveProgress;
+
+				const deltaX = targetCenterPosition.x - initialYesPosition.x;
+				const deltaY = targetCenterPosition.y - initialYesPosition.y;
+
+				yesBtn.style.left = deltaX * easedProgress + "px";
+				yesBtn.style.top = deltaY * easedProgress + "px";
+			}
+
+			function moveNoButtonAway(pointerX, pointerY) {
+				const noBtnRect = noBtn.getBoundingClientRect();
+				const cardRect = card.getBoundingClientRect();
+				const noBtnCenterX = noBtnRect.left + noBtnRect.width / 2;
+				const noBtnCenterY = noBtnRect.top + noBtnRect.height / 2;
+
+				const distanceX = noBtnCenterX - pointerX;
+				const distanceY = noBtnCenterY - pointerY;
+				const distance = Math.sqrt(
+					distanceX * distanceX + distanceY * distanceY,
+				);
+
+				if (distance < detectionDistance) {
+					if (!interactionBlocked) {
+						noBtn.style.pointerEvents = "none";
+						noBtn.style.cursor = "default";
+						interactionBlocked = true;
+					}
+
+					if (!noteShown) {
+						note.classList.add("visible");
+						noteShown = true;
+					}
+
+					if (!isFloating) {
+						const placeholder = document.createElement("div");
+						placeholder.style.width = noBtn.offsetWidth + "px";
+						placeholder.style.height = noBtn.offsetHeight + "px";
+						noBtn.parentNode.insertBefore(placeholder, noBtn);
+
+						noBtn.classList.add("floating");
+						noBtn.style.left = noBtnRect.left + "px";
+						noBtn.style.top = noBtnRect.top + "px";
+						isFloating = true;
+					}
+
+					const angle = Math.atan2(distanceY, distanceX);
+
+					// Make hop distance responsive to screen size
+					// On desktop ~250px, on mobile smaller to stay in view
+					const maxMove = Math.min(250, window.innerWidth * 0.3);
+					let newX = noBtnCenterX + Math.cos(angle) * maxMove;
+					let newY = noBtnCenterY + Math.sin(angle) * maxMove;
+
+					const margin = noBtnRect.width / 2 + 10; // Tighter margins
+					const cornerMargin = 40;
+
+					newX = Math.max(
+						cardRect.left + margin,
+						Math.min(cardRect.right - margin, newX),
+					);
+					newY = Math.max(
+						cardRect.top + margin,
+						Math.min(cardRect.bottom - margin, newY),
+					);
+
+					// Corner avoidance
+					const isNearLeftEdge = newX < cardRect.left + cornerMargin;
+					const isNearRightEdge = newX > cardRect.right - cornerMargin;
+					const isNearTopEdge = newY < cardRect.top + cornerMargin;
+					const isNearBottomEdge = newY > cardRect.bottom - cornerMargin;
+
+					if (
+						(isNearLeftEdge || isNearRightEdge) &&
+						(isNearTopEdge || isNearBottomEdge)
+					) {
+						const cardCenterX = cardRect.left + cardRect.width / 2;
+						const cardCenterY = cardRect.top + cardRect.height / 2;
+						const angleToCenter = Math.atan2(
+							cardCenterY - newY,
+							cardCenterX - newX,
+						);
+						newX += Math.cos(angleToCenter) * 80;
+						newY += Math.sin(angleToCenter) * 80;
+					}
+
+					noBtn.style.left = newX - noBtnRect.width / 2 + "px";
+					noBtn.style.top = newY - noBtnRect.height / 2 + "px";
+
+					noMoveCount++;
+					if (yesScale < maxScale) {
+						yesScale = Math.min(maxScale, 1 + noMoveCount * 0.05);
+						yesBtn.style.transform = `scale(${yesScale})`;
+						updateYesButtonPosition();
+					}
+				}
+			}
+
+			document.addEventListener("mousemove", (e) =>
+				moveNoButtonAway(e.clientX, e.clientY),
+			);
+
+			// Enhanced touch handling
+			document.addEventListener(
+				"touchstart",
+				(e) => {
+					if (e.touches.length > 0) {
+						moveNoButtonAway(e.touches[0].clientX, e.touches[0].clientY);
+					}
+				},
+				{ passive: false },
+			);
+
+			document.addEventListener(
+				"touchmove",
+				(e) => {
+					if (e.touches.length > 0) {
+						moveNoButtonAway(e.touches[0].clientX, e.touches[0].clientY);
+						if (interactionBlocked) e.preventDefault();
+					}
+				},
+				{ passive: false },
+			);
+
+			yesBtn.addEventListener("click", () => {
+				celebration.style.display = "flex";
+				createHearts();
+			});
+
+			function createHearts() {
+				for (let i = 0; i < 50; i++) {
+					setTimeout(() => {
+						const heart = document.createElement("div");
+						heart.className = "floating-heart";
+						heart.textContent = "❤️"; /* UPDATED: Fixed corrupted character */
+						heart.style.left = Math.random() * 100 + "%";
+						heart.style.animationDelay = Math.random() * 2 + "s";
+						heartsContainer.appendChild(heart);
+
+						setTimeout(() => heart.remove(), 3000);
+					}, i * 100);
+				}
+			}
+
+			noBtn.addEventListener("click", (e) => e.preventDefault());
+
+			window.addEventListener("resize", () => {
+				if (!isFloating) {
+					noBtn.classList.remove("floating");
+					noBtn.style.left = "";
+					noBtn.style.top = "";
+
+					// Re-calculate positions on resize
+					calculatePositions();
+				}
+			});
+		</script>
+	</body>
+</html>
